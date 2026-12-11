@@ -1,23 +1,16 @@
 package ms.foro.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import ms.foro.service.TemaService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
-
 import ms.foro.dto.*;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 
@@ -61,7 +54,14 @@ public class TemaController {
         ComentarioResponseDTO response = temaService.comentar(id, dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-    
-    
+
+   
+    // DELETE: eliminar un tema (solo autor, ADMIN o MODERADOR)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> eliminar(@PathVariable Long id,
+                                                    @RequestHeader("X-Usuario-Id") Long usuarioId) {
+        temaService.eliminarTema(id, usuarioId);
+        return ResponseEntity.ok(Map.of("mensaje", "Tema eliminado"));
+    }
 
 }

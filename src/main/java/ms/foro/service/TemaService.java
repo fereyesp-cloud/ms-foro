@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import ms.foro.client.UsuarioClient;
@@ -112,4 +113,38 @@ public class TemaService {
         }
         return usuario;
     }
+
+    // Autor del contenido, o ADMIN/MODERADOR
+    private boolean tienePermiso(UsuarioDTO usuario, Long autorId) {
+        boolean esAutor = usuario.getId().equals(autorId);
+        boolean esModerador = "ADMIN".equals(usuario.getRol()) || "MODERADOR".equals(usuario.getRol());
+        return esAutor || esModerador;
+    }
+
+    // DELETE: eliminar un tema (con permisos por rol)
+    @Transactional
+    public void eliminarTema(Long temaId, Long usuarioId) {
+        log.info("Usuario {} solicita eliminar el tema {}", usuarioId, temaId);
+
+        // 1. Buscar el tema
+        Tema tema = temaRepository.findById(temaId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tema no encontrado"));
+
+        // 2. Obtener el usuario (desde ms-usuarios)
+        UsuarioDTO usuario = validarAutor(usuarioId);
+
+        // 3. Verificar permisos
+        if (!tienePermiso(usuario, tema.getAutorId())) {
+            log.warn("Usuario {} sin permiso para eliminar el tema {}", usuarioId, temaId);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para eliminar este tema");
+        }
+
+        // 4. Borrar comentarios y 5. borrar el tema
+        comentarioRepository.deleteByTemaId(temaId);
+        temaRepository.delete(tema);
+
+        // 6. Registrar
+        log.warn("Tema {} eliminado por el usuario {} (rol {})", temaId, usuarioId, usuario.getRol());
+    }
+    
 }

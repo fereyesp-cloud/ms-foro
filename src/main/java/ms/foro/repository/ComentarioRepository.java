@@ -8,4 +8,6 @@ import ms.foro.model.Comentario;
 public interface ComentarioRepository extends JpaRepository<Comentario, Long> {
 
     List<Comentario> findByTemaIdOrderByFechaCreacionAsc(Long temaId);
+
+    void deleteByTemaId(Long temaId);
 }
