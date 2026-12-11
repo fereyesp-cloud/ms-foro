@@ -140,8 +140,8 @@ env_file=""
 
 healthy=false
 for attempt in $(seq 1 60); do
-  if curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8082/api/categorias \
-    | python3 -c 'import json,sys; data=json.load(sys.stdin); assert isinstance(data,list)'; then
+  if curl --fail --silent --max-time 10 http://127.0.0.1:8082/api/categorias \
+    | python3 -c 'import json,sys; data=json.load(sys.stdin); assert isinstance(data,list)' 2>/dev/null; then
     healthy=true
     break
   fi
@@ -149,7 +149,12 @@ for attempt in $(seq 1 60); do
 done
 if [[ "$healthy" != true ]]; then
   echo "ms-foro health check failed: /api/categorias did not return a JSON list." >&2
-  docker logs --tail 50 "$container" >&2 || true
+  echo "----- Errores encontrados en el log de $container -----" >&2
+  docker logs "$container" 2>&1 \
+    | grep -E "ERROR|Caused by|ORA-[0-9]+|Exception:|APPLICATION FAILED" \
+    | grep -v "DEBUG" | tail -n 25 >&2 || true
+  echo "----- Últimas 15 líneas -----" >&2
+  docker logs --tail 15 "$container" >&2 || true
   exit 1
 fi
 
