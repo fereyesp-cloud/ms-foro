@@ -14,7 +14,8 @@ import ms.foro.service.CategoriaService;
 
 @RestController 
 @RequestMapping("/api/categorias")
-@CrossOrigin(origins = "*")
+// Solo para desarrollo local (ng serve). En AWS el front y la API comparten origen vía Nginx.
+@CrossOrigin(origins = "http://localhost:4200")
 public class CategoriaController {
     
     private final CategoriaService categoriaService;

@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController 
 @RequestMapping("/api/temas")
-@CrossOrigin(origins = "*")
+// Solo para desarrollo local (ng serve). En AWS el front y la API comparten origen vía Nginx.
+@CrossOrigin(origins = "http://localhost:4200")
 public class TemaController {
     
     private  final TemaService  temaService;
